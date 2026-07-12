@@ -2,19 +2,19 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# Prevent Python from writing .pyc files and buffer stdout/stderr
 ENV PYTHONDONTWRITEBYTECODE 1
 ENV PYTHONUNBUFFERED 1
+# --- THE FIX: Tells Python to explicitly look in /app for modules ---
+ENV PYTHONPATH=/app
 
-# Install dependencies
+# Copy the requirements file from the root into the container
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy the project code
-COPY . .
+# Copy the contents of your outer crm_project folder directly into /app
+COPY crm_project/ .
 
-# Expose Django port
 EXPOSE 8080
 
-# Run the production app server
+# Run gunicorn pointing directly to the configuration application
 CMD ["gunicorn", "--bind", "0.0.0.0:8080", "crm_project.wsgi:application"]
